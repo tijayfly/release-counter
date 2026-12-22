@@ -46,10 +46,8 @@ const ROWS = [
   ['tocafix', ['tijayfly/tocafix'], 0],
   ['DTSP-Modern', ['tijayfly/DTSP-Modern'], 0],
 ];
-const REFRESH_MINUTES = 10;
 
 const fmt = n => n.toLocaleString('en-GB');
-const last = {};
 
 async function repoTotal(repo){
   let sum = 0;
@@ -69,9 +67,9 @@ async function refresh(){
     const link = repos.length === 1 ? `https://github.com/${repos[0]}/releases` : null;
     try {
       const counts = await Promise.all(repos.map(repoTotal));
-      const n = counts.reduce((a, c) => a + c, 0) + extra; last[name] = n; return {name, link, n};
+      const n = counts.reduce((a, c) => a + c, 0) + extra; return {name, link, n};
     }
-    catch (e) { return {name, link, n: last[name], err: e.message}; }  // keep previous value if a refresh fails
+    catch (e) { return {name, link, err: e.message}; }
   }));
   const total = results.reduce((a, r) => a + (r.n || 0), 0);
   const max = Math.max(1, ...results.map(r => r.n || 0));
@@ -88,11 +86,10 @@ async function refresh(){
   requestAnimationFrame(() => document.querySelectorAll('.bar i').forEach(i => i.style.width = i.dataset.w + '%'));
   const failed = results.some(r => r.err);
   document.getElementById('updated').textContent =
-    `Updated ${new Date().toLocaleTimeString('en-GB')} · refreshes every ${REFRESH_MINUTES} min` + (failed ? ' · some repos failed to load' : '');
+    `Updated ${new Date().toLocaleTimeString('en-GB')}` + (failed ? ' · some repos failed to load' : '');
 }
 
 refresh();
-setInterval(refresh, REFRESH_MINUTES * 60 * 1000);
 </script>
 </body>
 </html>
